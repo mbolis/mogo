@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/mbolis/mogo/config"
+	"github.com/mbolis/mogo/fonts"
 	"github.com/mbolis/mogo/i18n"
 	"github.com/mbolis/mogo/model"
 	"github.com/mbolis/mogo/phase"
@@ -75,9 +76,16 @@ func main() {
 			panic(err)
 		}
 
+		tmpFontsConf := filepath.Join(tmp, "fonts.conf")
+		err = fonts.WriteConf(tmpFontsConf)
+		if err != nil {
+			panic(err)
+		}
+
 		cmd := exec.Command(soffice, "--headless",
 			"-env:UserInstallation=file:///tmp/LibreOffice_Conversion_mogo",
 			"--convert-to", "pdf:calc_pdf_Export", "--outdir", tmp, odsOut.Name())
+		cmd.Env = append(cmd.Env, "FONTCONFIG_FILE="+tmpFontsConf)
 		cmd.Stdout = os.Stdout
 		cmd.Stderr = os.Stderr
 		if err = cmd.Run(); err != nil {
